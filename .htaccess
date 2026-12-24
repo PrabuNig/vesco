@@ -1,0 +1,70 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# Keep internal folders private
+RedirectMatch 403 ^.*/(includes|database)/
+RedirectMatch 403 ^.*/admin/_.*\.php$
+<FilesMatch "\.(md|sql)$">
+    Require all denied
+</FilesMatch>
+
+# Environment files hold passwords: never serve them
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+# ---------------------------------------------------------------
+#  Clean URLs (no .php)
+#    /about                      -> about.php
+#    /courses/6g-welding         -> course.php?slug=6g-welding
+#    /courses/category/welding   -> courses.php?cat=welding
+#    /blog/tig-vs-mig-vs-arc     -> post.php?slug=tig-vs-mig-vs-arc
+#  Old .php links are 301-redirected to the clean form (GET only, so form POSTs keep working).
+# ---------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 0. Private paths: refuse straight away (before any redirect)
+    RewriteRule ^(includes|database)(/|$) - [F,L]
+    RewriteRule ^admin/_ - [F,L]
+    RewriteRule (^|/)\.env - [F,L]
+
+    # 1. Redirect old URLs to clean ones (THE_REQUEST = what the browser actually asked for)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.*?/)?course\.php\?slug=([^\s&]+)\s
+    RewriteRule ^ /%1courses/%2? [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.*?/)?post\.php\?slug=([^\s&]+)\s
+    RewriteRule ^ /%1blog/%2? [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.*?/)?courses\.php\?cat=([^\s&]+)\s
+    RewriteRule ^ /%1courses/category/%2? [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.*?/)?index\.php[\s?]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.*?)\.php[\s?]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
+    # 2. Map clean URLs to the PHP files
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^robots\.txt$ robots.php [L]
+    RewriteRule ^courses/category/([A-Za-z0-9-]+)/?$ courses.php?cat=$1 [L,QSA]
+    RewriteRule ^courses/([A-Za-z0-9-]+)/?$ course.php?slug=$1 [L,QSA]
+    RewriteRule ^blog/([A-Za-z0-9-]+)/?$ post.php?slug=$1 [L,QSA]
+
+    # /about -> about.php, /admin/leads -> admin/leads.php (only when that PHP file exists)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+?)/?$ $1.php [L]
+
+    # 3. Anything else that does not exist -> branded 404 page (sends a real 404 status)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ 404.php [L]
+</IfModule>

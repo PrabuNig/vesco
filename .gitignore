@@ -1,0 +1,10 @@
+# Local environment (passwords)
+.env
+
+# OS / editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Database backups (contain lead names, phones and emails)
+database/*-backup-*.sql
