@@ -42,7 +42,7 @@ require __DIR__ . '/includes/header.php';
       <div class="hero-actions">
         <a href="<?= e(url('courses.php')) ?>" class="btn btn-primary">Explore Courses <?= icon('arrow', 18) ?></a>
         <?php if (setting('brochure')): ?>
-          <a href="<?= e(upload_url(setting('brochure'))) ?>" class="btn btn-outline" download><?= icon('download', 18) ?> Brochure</a>
+          <a href="<?= e(upload_url(setting('brochure'))) ?>" class="btn btn-outline" download="VESCO-Brochure.pdf"><?= icon('download', 18) ?> Brochure</a>
         <?php else: ?>
           <a href="<?= e(whatsapp_link()) ?>" class="btn btn-outline" target="_blank" rel="noopener"><?= whatsapp_icon(20) ?> WhatsApp Us</a>
         <?php endif; ?>

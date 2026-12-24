@@ -77,7 +77,7 @@ page_banner('Admissions Open', 'Apply online in two minutes. Our team will call 
         </ul>
       </div>
       <?php if (setting('brochure')): ?>
-        <a href="<?= e(upload_url(setting('brochure'))) ?>" class="btn btn-ghost" download><?= icon('download', 18) ?> Download Brochure</a>
+        <a href="<?= e(upload_url(setting('brochure'))) ?>" class="btn btn-ghost" download="VESCO-Brochure.pdf"><?= icon('download', 18) ?> Download Brochure</a>
       <?php endif; ?>
     </div>
 
